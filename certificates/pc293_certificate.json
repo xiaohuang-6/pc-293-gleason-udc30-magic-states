@@ -1,0 +1,378 @@
+{
+  "gleason_identities": {
+    "N12": {
+      "scale": "7*2^13",
+      "terms": {
+        "A0": -90,
+        "A2": -3,
+        "A4": 1
+      }
+    },
+    "N18": {
+      "scale": "7*2^18",
+      "terms": {
+        "A0": -918,
+        "A2": 189,
+        "A4": 8,
+        "A6": -3
+      }
+    },
+    "N24": {
+      "scale": "7*2^23",
+      "terms": {
+        "A0": -3240,
+        "A10": -1,
+        "A2": 4246,
+        "A4": 72
+      }
+    },
+    "N26_d3_relation": {
+      "A0": "-117",
+      "A2": "-132",
+      "A4": "-9",
+      "A6": "-6",
+      "A8": "1"
+    },
+    "N26_mod_d3": {
+      "scale": "7*2^26",
+      "terms": {
+        "A0": "-16302",
+        "A2": "1731",
+        "A4": "-172",
+        "A6": "9"
+      }
+    },
+    "N26_raw": {
+      "scale": "7*2^26",
+      "terms": {
+        "A0": -16419,
+        "A2": 1599,
+        "A4": -181,
+        "A6": 3,
+        "A8": 1
+      }
+    },
+    "N28": {
+      "scale": "7*2^29",
+      "terms": {
+        "A0": -15015,
+        "A2": 1683,
+        "A4": -149,
+        "A6": 15,
+        "A8": -1
+      }
+    },
+    "N30": {
+      "scale": "35*2^30",
+      "terms": {
+        "A0": -8100,
+        "A10": -1,
+        "A2": 2221,
+        "A4": 90,
+        "A6": 45
+      }
+    },
+    "N30_A8_coefficient": 0,
+    "N30_d6_min_A6_threshold": 180,
+    "N6": {
+      "scale": "7*2^6",
+      "terms": {
+        "A2": -1
+      }
+    }
+  },
+  "problem": "PC-293",
+  "scope": "Exhaustive canonical UDC [30,15]_4 -> [[29,1]] and UDC [26,13]_4 -> [[25,1]] with d_C >= 4 and canonical M_3 signs; universal Gleason identities for N in {6,12,18,24,26,28,30}.",
+  "udc26": {
+    "canonical_orbits": 20,
+    "d_ge_4_orbits": 19,
+    "regenerated": true,
+    "total_codes": 12285,
+    "valid_lt_1": 0
+  },
+  "udc30": {
+    "attaining_3_7": 1,
+    "beating_3_7": 0,
+    "canonical_orbits": 166,
+    "d4_2A4_plus_A6_lt_180_count": 10,
+    "d_ge_4_orbits": 165,
+    "d_ge_6_count": 141,
+    "d_ge_8_count": 45,
+    "exact_dp_survivors": 14,
+    "excluded_d2_orbit": "100000000000000",
+    "regenerated": true,
+    "survivors": {
+      "000010000100002": {
+        "W_0_to_5": [
+          1,
+          0,
+          225,
+          90,
+          20250,
+          16200
+        ],
+        "gleason_N30": 0,
+        "status": "tie_3_7"
+      },
+      "000010001100011": {
+        "W_0_to_5": [
+          1,
+          0,
+          45,
+          270,
+          2970,
+          24129
+        ],
+        "gleason_N30": -16029,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "000010001200023": {
+        "W_0_to_5": [
+          1,
+          0,
+          45,
+          270,
+          2970,
+          23400
+        ],
+        "gleason_N30": -15300,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "000010002100021": {
+        "W_0_to_5": [
+          1,
+          0,
+          45,
+          270,
+          2970,
+          23400
+        ],
+        "gleason_N30": -15300,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "000010002300012": {
+        "W_0_to_5": [
+          1,
+          0,
+          45,
+          270,
+          2970,
+          23400
+        ],
+        "gleason_N30": -15300,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "001001001001002": {
+        "W_0_to_5": [
+          1,
+          0,
+          90,
+          900,
+          4455,
+          54324
+        ],
+        "gleason_N30": -13824,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "001011011011011": {
+        "W_0_to_5": [
+          1,
+          0,
+          90,
+          555,
+          7515,
+          47034
+        ],
+        "gleason_N30": -22059,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "001021021021021": {
+        "W_0_to_5": [
+          1,
+          0,
+          90,
+          555,
+          7515,
+          47034
+        ],
+        "gleason_N30": -22059,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "011011011011211": {
+        "W_0_to_5": [
+          1,
+          0,
+          90,
+          555,
+          7515,
+          44730
+        ],
+        "gleason_N30": -19755,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "012012012012112": {
+        "W_0_to_5": [
+          1,
+          0,
+          90,
+          555,
+          7515,
+          44730
+        ],
+        "gleason_N30": -19755,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "111111111111112": {
+        "W_0_to_5": [
+          1,
+          0,
+          315,
+          2730,
+          28665,
+          180180
+        ],
+        "gleason_N30": -37080,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "112112112112113": {
+        "W_0_to_5": [
+          1,
+          0,
+          90,
+          180,
+          3015,
+          28980
+        ],
+        "gleason_N30": -20880,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "112112112112122": {
+        "W_0_to_5": [
+          1,
+          0,
+          90,
+          180,
+          3015,
+          28980
+        ],
+        "gleason_N30": -20880,
+        "status": "strictly_below_3_7_cutoff"
+      },
+      "112132132132132": {
+        "W_0_to_5": [
+          1,
+          0,
+          315,
+          2730,
+          28665,
+          180180
+        ],
+        "gleason_N30": -37080,
+        "status": "strictly_below_3_7_cutoff"
+      }
+    },
+    "total_codes": 91125
+  },
+  "witness": {
+    "A_poly": [
+      1,
+      0,
+      0,
+      0,
+      195,
+      0,
+      -72,
+      0,
+      14850,
+      0,
+      -10800,
+      0,
+      548694,
+      0,
+      -583200,
+      0,
+      9772245,
+      0,
+      -13145328,
+      0,
+      68070375,
+      0,
+      -99814680,
+      0,
+      59153976,
+      0,
+      -15746400,
+      0,
+      1574640,
+      0
+    ],
+    "A_pure_exact": "524288/243",
+    "B_poly": [
+      0,
+      0,
+      0,
+      30,
+      0,
+      -18,
+      0,
+      5400,
+      0,
+      -5400,
+      0,
+      365796,
+      0,
+      -510300,
+      0,
+      11168280,
+      0,
+      -19717992,
+      0,
+      136140750,
+      0,
+      -274490370,
+      0,
+      236615904,
+      0,
+      -102351600,
+      0,
+      22044960,
+      0,
+      -1889568
+    ],
+    "D_at_t_bench_sign": 0,
+    "P_q_at_1": "0",
+    "code_bytes": 1186,
+    "code_sha256": "0e262bf37741ee2b9de027ad834e6bf1ce7ad4bbabcce93df7df3c4f565ff8fe",
+    "components": [
+      {
+        "generators": 6,
+        "qubits": 6
+      },
+      {
+        "generators": 6,
+        "qubits": 6
+      },
+      {
+        "generators": 6,
+        "qubits": 6
+      },
+      {
+        "generators": 6,
+        "qubits": 6
+      },
+      {
+        "generators": 4,
+        "qubits": 5
+      }
+    ],
+    "dP_q_at_1": "-262144/81",
+    "left_sign_near_pure": 1,
+    "n": 29,
+    "objective_interval": [
+      "3/7",
+      "3/7"
+    ],
+    "pure_multiplicity": 1,
+    "sturm_roots_in_3_7_to_1": 0
+  }
+}

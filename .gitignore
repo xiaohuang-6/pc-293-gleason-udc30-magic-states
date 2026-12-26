@@ -1,0 +1,9 @@
+# Byte-compiled / cache
+__pycache__/
+*.pyc
+*.pyo
+*.o
+*.so
+bin/
+_tmp*/
+_test*/
