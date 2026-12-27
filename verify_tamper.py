@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""16-case adversarial tamper test suite for PC-293 verify_all.py."""
+"""20-case adversarial tamper test suite for PC-293 verify_all.py."""
 
 import copy
 import json
@@ -98,6 +98,14 @@ def main():
     test_cert("15_forged_interval", lambda c: c["witness"].__setitem__("objective_interval", ["2/5", "2/5"]))
     # 16. Forged UDC26 valid_lt_1
     test_cert("16_forged_udc26_valid", lambda c: c["udc26"].__setitem__("valid_lt_1", 1))
+    # 17. Forged counterexample hexacode-coordinate threshold
+    test_cert("17_forged_cex_threshold", lambda c: c["counterexample_e6_g24"]["hex_coord_shortening"].__setitem__("D_at_1_sqrt7_over_t", "-1"))
+    # 18. False single-coordinate exclusion of [30,15,4]_4 with 2A4+A6 < 180
+    test_cert("18_false_2A4_plus_A6_lt_180_exclusion", lambda c: c["counterexample_e6_g24"].__setitem__("single_coord_2A4_plus_A6_lt_180_excluded", True))
+    # 19. Forged Theorem 1 scope claiming single-coordinate exclusion for general codes
+    test_cert("19_forged_theorem1_scope", lambda c: c["gleason_identities"].__setitem__("scope", "all_single_coordinates"))
+    # 20. Forged Golay-coordinate value breaking Theorem 1 coordinate-average identity
+    test_cert("20_forged_cex_golay_avg", lambda c: c["counterexample_e6_g24"]["golay_coord_shortening"].__setitem__("D_at_1_sqrt7_over_t", "0/1"))
 
     passed = sum(results)
     print(f"TAMPER SUITE: {passed}/{len(results)} REJECTED")

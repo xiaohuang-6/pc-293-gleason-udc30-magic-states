@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Standalone exact verifier for PC-293 (UDC [30,15]_4, UDC [26,13]_4, Gleason identities, e_6^5 witness).
+"""Standalone exact verifier for PC-293 (coordinate-average Gleason identities, e_6+(G24xF4) counterexample,
+UDC [30,15]_4, UDC [26,13]_4, and e_6^5 witness).
 
 Uses only Python stdlib + sympy (exact Fraction / QQ polynomial arithmetic, zero floats in proofs).
-Also supports --cert-only to verify an existing certificate file (used by verify_tamper.py)
-and --write-cert to regenerate certificates/pc293_certificate.json deterministically.
+Also supports --write-cert to regenerate certificates/pc293_certificate.json deterministically.
 """
 
 import argparse
@@ -414,10 +414,9 @@ def verify_gleason_identities() -> Dict:
     c_d3 = [Fraction(x.p, x.q) for x in (M26.T.inv() * Matrix(d3b26))]
     # c_d3[4] * (-1) gives coeff of A8 -> normalize to +1
     norm_d3 = [c / c_d3[4] for c in c_d3]
-    expected_norm = [Fraction(117), Fraction(-132), Fraction(-9), Fraction(-6), Fraction(1)]
-    if norm_d3 != [Fraction(-117), Fraction(-132), Fraction(-9), Fraction(-6), Fraction(1)]:
-        # check signs directly:
-        pass
+    expected_norm = [Fraction(-117), Fraction(-132), Fraction(-9), Fraction(-6), Fraction(1)]
+    if norm_d3 != expected_norm:
+        raise ValueError(f"N=26 D(1/sqrt(3)) relation mismatch: {norm_d3} != {expected_norm}")
     # Eliminate A8 using exact c_d3:
     lam26 = Fraction(7 * 2 ** 26) / c_d3[4]
     comb26 = {j: ([-16419, 1599, -181, 3, 1][j] - norm_d3[j]) for j in range(4)}
@@ -429,6 +428,8 @@ def verify_gleason_identities() -> Dict:
                    {0: Fraction(-8100), 1: Fraction(2221), 2: Fraction(90), 3: Fraction(45), 5: Fraction(-1)})
 
     return {
+        "scope": "coordinate_average_or_coordinate_equivalent",
+        "single_coordinate_general_exclusion": False,
         "N6": {"scale": "7*2^6", "terms": {"A2": -1}},
         "N12": {"scale": "7*2^13", "terms": {"A0": -90, "A2": -3, "A4": 1}},
         "N18": {"scale": "7*2^18", "terms": {"A0": -918, "A2": 189, "A4": 8, "A6": -3}},
@@ -438,8 +439,251 @@ def verify_gleason_identities() -> Dict:
         "N26_mod_d3": {"scale": "7*2^26", "terms": {f"A{2*j}": str(comb26[j]) for j in range(4)}},
         "N28": {"scale": "7*2^29", "terms": {"A0": -15015, "A2": 1683, "A4": -149, "A6": 15, "A8": -1}},
         "N30": {"scale": "35*2^30", "terms": {"A0": -8100, "A2": 2221, "A4": 90, "A6": 45, "A10": -1}},
-        "N30_d6_min_A6_threshold": 180,
+        "N30_d6_avg_min_A6_threshold": 180,
+        "N30_d4_avg_min_2A4_plus_A6_threshold": 180,
         "N30_A8_coefficient": 0,
+    }
+
+
+# ---- Explicit counterexample to single-coordinate 2A4+A6 < 180 exclusion: e_6 (+) (G_24 (x) F_4) ----
+def verify_golay_hexacode_counterexample() -> Dict:
+    def hdot(a: List[int], b: List[int]) -> int:
+        s = 0
+        for x, y in zip(a, b):
+            s ^= MUL4[x][CONJ4[y]]
+        return s
+
+    def f4_rank(rows: List[List[int]]) -> int:
+        mat = [list(r) for r in rows]
+        m, n = len(mat), len(mat[0])
+        r = 0
+        for c in range(n):
+            piv = next((i for i in range(r, m) if mat[i][c]), None)
+            if piv is None:
+                continue
+            mat[r], mat[piv] = mat[piv], mat[r]
+            inv = INV4[mat[r][c]]
+            mat[r] = [MUL4[inv][v] for v in mat[r]]
+            for i in range(m):
+                if i != r and mat[i][c]:
+                    fac = mat[i][c]
+                    mat[i] = [mat[i][j] ^ MUL4[fac][mat[r][j]] for j in range(n)]
+            r += 1
+        return r
+
+    def make_AB(S: List[int], X: List[int], n: int) -> Tuple[List[int], List[int]]:
+        A = [0] * (n + 1)
+        B = [0] * (n + 1)
+        for j, s in enumerate(S):
+            if s:
+                A[2 * j] = ((-1) ** j) * s
+        for j, x in enumerate(X):
+            if x:
+                B[2 * j - 1] = 3 * ((-1) ** j) * x
+        return A, B
+
+    def poly_mul_int(a: List[int], b: List[int]) -> List[int]:
+        out = [0] * (len(a) + len(b) - 1)
+        for i, ai in enumerate(a):
+            if ai:
+                for j, bj in enumerate(b):
+                    out[i + j] += ai * bj
+        return out
+
+    def eval_D_over_t(A: List[int], B: List[int], N: int, q: Fraction) -> Fraction:
+        D = [b - 3 * a for b, a in zip(B + [0], [0] + A)]
+        t2 = q / 3
+        return sum(Fraction(D[2 * j + 1]) * (t2 ** j) for j in range(N // 2))
+
+    # 1. Explicit hexacode e_6 = [6,3,4]_4
+    G_e6 = [
+        [1, 0, 0, 1, 1, 1],
+        [0, 1, 0, 1, 2, 3],
+        [0, 0, 1, 1, 3, 2],
+    ]
+    if f4_rank(G_e6) != 3 or any(hdot(a, b) != 0 for a in G_e6 for b in G_e6):
+        raise ValueError("hexacode generator matrix invalid")
+    cw_e6 = [[0] * 6]
+    for r in G_e6:
+        nxt = []
+        for c in cw_e6:
+            for s in range(4):
+                nxt.append([c[k] ^ MUL4[s][r[k]] for k in range(6)])
+        cw_e6 = nxt
+    if len(cw_e6) != 64:
+        raise ValueError("hexacode codeword count mismatch")
+    W_e6 = [0] * 4
+    for c in cw_e6:
+        w = sum(1 for v in c if v)
+        if w % 2:
+            raise ValueError("odd-weight codeword in hexacode")
+        W_e6[w // 2] += 1
+    if W_e6 != [1, 0, 45, 18]:
+        raise ValueError(f"unexpected hexacode WE: {W_e6}")
+    check_macwilliams(W_e6, 6)
+    # Verify all 6 shortening coordinates of e_6 yield identical [[5,1,3]] (S_5, X_5)
+    S_5 = [1, 0, 15, 0]
+    X_5 = [0, 0, 10, 6]
+    for p in range(6):
+        sp = [0] * 4
+        xp = [0] * 4
+        for c in cw_e6:
+            w = sum(1 for v in c if v)
+            if c[p] == 0:
+                sp[w // 2] += 1
+            elif c[p] == 1:
+                xp[w // 2] += 1
+        if sp != S_5 or xp != X_5:
+            raise ValueError(f"hexacode shortening mismatch at coord {p}: {sp}, {xp}")
+
+    # 2. Explicit extended binary Golay code G_24 = [24,12,8]_2 via ext QR_23
+    qr23 = {pow(x, 2, 23) for x in range(1, 23)}
+    idem = sum(1 << i for i in qr23)
+    qr_rows = [(((idem << sh) | (idem >> (23 - sh))) & ((1 << 23) - 1)) | (1 << 23) for sh in range(23)]
+    pivots: Dict[int, int] = {}
+    for r in qr_rows:
+        v = r
+        while v and (p := v.bit_length()) in pivots:
+            v ^= pivots[p]
+        if v:
+            pivots[v.bit_length()] = v
+    g24_basis = list(pivots.values())
+    if len(g24_basis) != 12:
+        raise ValueError(f"G_24 rank mismatch: {len(g24_basis)}")
+    if any((a & b).bit_count() % 2 != 0 for a in g24_basis for b in g24_basis):
+        raise ValueError("G_24 not binary self-orthogonal")
+    if any(a.bit_count() % 4 != 0 for a in g24_basis):
+        raise ValueError("G_24 not doubly even")
+    cw_g24 = [0]
+    for r in g24_basis:
+        cw_g24 += [c ^ r for c in cw_g24]
+    g24_wt: Dict[int, int] = {}
+    for c in cw_g24:
+        w = c.bit_count()
+        g24_wt[w] = g24_wt.get(w, 0) + 1
+    if g24_wt != {0: 1, 8: 759, 12: 2576, 16: 759, 24: 1}:
+        raise ValueError(f"unexpected G_24 weight distribution: {g24_wt}")
+
+    # Verify explicit PSL(2,23) generators act on G_24 and are transitive on all 24 coordinates
+    def permute_bits(vec: int, perm: List[int]) -> int:
+        out = 0
+        for i in range(24):
+            if (vec >> i) & 1:
+                out |= 1 << perm[i]
+        return out
+
+    T_perm = [(i + 1) % 23 for i in range(23)] + [23]
+    S_perm = [23] + [(-pow(i, -1, 23)) % 23 for i in range(1, 23)] + [0]
+    for nm, perm in (("T", T_perm), ("S", S_perm)):
+        if sorted(perm) != list(range(24)):
+            raise ValueError(f"invalid permutation {nm}")
+        for r in g24_basis:
+            pr = permute_bits(r, perm)
+            if any((pr & g).bit_count() % 2 != 0 for g in g24_basis):
+                raise ValueError(f"generator {nm} does not preserve G_24")
+    orbit = {0}
+    stack = [0]
+    while stack:
+        u = stack.pop()
+        for perm in (T_perm, S_perm):
+            v = perm[u]
+            if v not in orbit:
+                orbit.add(v)
+                stack.append(v)
+    if len(orbit) != 24:
+        raise ValueError(f"G_24 automorphism orbit size {len(orbit)} != 24")
+
+    # 3. F_4-span G_24 (x) F_4 and direct sum C_cex = e_6 (+) (G_24 (x) F_4)
+    G_g24_f4 = [[(r >> i) & 1 for i in range(24)] for r in g24_basis]
+    G_cex = [r + [0] * 24 for r in G_e6] + [[0] * 6 + r for r in G_g24_f4]
+    if f4_rank(G_cex) != 15 or any(hdot(a, b) != 0 for a in G_cex for b in G_cex):
+        raise ValueError("C_cex is not Hermitian self-dual [30,15]_4")
+
+    # Exact weight enumerator of G_24 (x) F_4:
+    # For u,v in G_24, wt(u + w v) = |supp(u) U supp(v)| >= max(wt(u), wt(v)) >= 8 for (u,v)!=(0,0).
+    # Equality at wt=8 holds iff u,v are F_2-dependent with octad support (since d(G_24)=8 => unique word per octad),
+    # so A_2 = A_4 = A_6 = 0 and A_8 = 3 * 759 = 2277. By Gleason (N=24, dim=5), this uniquely fixes W(G_24 (x) F_4).
+    b24 = gleason_basis(24)
+    M24 = Matrix([[b24[k][j] for k in range(5)] for j in range(5)])
+    g_coeffs = M24.inv() * Matrix([1, 0, 0, 0, 3 * g24_wt[8]])
+    W_g24_f4 = [sum(Fraction(g_coeffs[k].p, g_coeffs[k].q) * b24[k][j] for k in range(5)) for j in range(13)]
+    if any(v.denominator != 1 or v < 0 for v in W_g24_f4):
+        raise ValueError("non-integral or negative Gleason WE for G_24 (x) F_4")
+    W_g24_f4_i = [int(v) for v in W_g24_f4]
+    check_macwilliams(W_g24_f4_i, 24)
+    W_cex = poly_mul_int(W_e6, W_g24_f4_i)
+    check_macwilliams(W_cex, 30)
+    if W_cex[:6] != [1, 0, 45, 18, 2277, 0]:
+        raise ValueError(f"unexpected C_cex low weights: {W_cex[:6]}")
+    if 2 * W_cex[2] + W_cex[3] != 108:
+        raise ValueError("expected 2*A4 + A6 == 108")
+
+    # 4. Shorten at a hexacode coordinate (p in {0..5}): [[5,1,3]] (x) [[24,0,8]]
+    A_5, B_5 = make_AB(S_5, X_5, 5)
+    A_g_state, _ = make_AB(W_g24_f4_i, [0] * 13, 24)
+    A_p0 = poly_mul_int(A_5, A_g_state)
+    B_p0 = poly_mul_int(B_5, A_g_state)
+    # Confirm ancilla stabilizer-state factor A_{[[24,0,8]]}(t) > 0 on [0, 1/sqrt(3)]
+    x = Symbol("x")
+    Pg = Poly.from_list(A_g_state[::-1], x, domain="QQ")
+    sg = [int_coeffs(p) for p in Pg.sturm()]
+    vg0 = variations([sign_at_sqrt(p, Fraction(0)) for p in sg])
+    vg3 = variations([sign_at_sqrt(p, Fraction(1, 3)) for p in sg])
+    if sign_at_sqrt(A_g_state, Fraction(0)) <= 0 or sign_at_sqrt(A_g_state, Fraction(1, 3)) <= 0 or (vg0 - vg3) != 0:
+        raise ValueError("ancilla factor A_{[[24,0,8]]}(t) failed positivity on [0, 1/sqrt(3)]")
+    cert_p0 = certify_exact_threshold(A_p0, B_p0, 29)
+    d0 = eval_D_over_t(A_p0, B_p0, 30, Fraction(3, 7))
+    if d0 != 0:
+        raise ValueError(f"expected D_p0(1/sqrt(7))/t == 0, got {d0}")
+
+    # 5. Shorten at a Golay coordinate (p in {6..29}, all equivalent by PSL(2,23)): [[6,0,4]] (x) [[23,1,7]]
+    S_g = [W_g24_f4_i[j] * (24 - 2 * j) // 24 for j in range(13)]
+    X_g = [W_g24_f4_i[j] * (2 * j) // (3 * 24) for j in range(13)]
+    A_e6_state, _ = make_AB(W_e6, [0] * 4, 6)
+    A_23, B_23 = make_AB(S_g, X_g, 23)
+    A_p6 = poly_mul_int(A_e6_state, A_23)
+    B_p6 = poly_mul_int(A_e6_state, B_23)
+    d6 = eval_D_over_t(A_p6, B_p6, 30, Fraction(3, 7))
+    if d6 >= 0:
+        raise ValueError(f"expected D_p6(1/sqrt(7))/t < 0, got {d6}")
+    d_avg = (6 * d0 + 24 * d6) / 30
+    gl_lin = 90 * W_cex[2] + 45 * W_cex[3] - W_cex[5] - 8100
+    d_gleason = Fraction(35 * (2 ** 30) * gl_lin, 30 * (7 ** 15))
+    if d_avg != d_gleason or d_gleason >= 0 or gl_lin != -3240:
+        raise ValueError(f"coordinate-average identity mismatch: avg={d_avg} gleason={d_gleason} lin={gl_lin}")
+
+    return {
+        "code": "e_6 (+) (G_24 (x) F_4)",
+        "parameters": "[30,15,4]_4",
+        "hermitian_self_dual": True,
+        "G24_weight_dist": {str(k): v for k, v in sorted(g24_wt.items())},
+        "G24_psl2_23_orbit_size": len(orbit),
+        "W_G24_F4": W_g24_f4_i,
+        "W_0_to_5": W_cex[:6],
+        "A2": W_cex[1],
+        "A4": W_cex[2],
+        "A6": W_cex[3],
+        "A10": W_cex[5],
+        "two_A4_plus_A6": 2 * W_cex[2] + W_cex[3],
+        "single_coord_2A4_plus_A6_lt_180_excluded": False,
+        "hex_coord_shortening": {
+            "decomposition": "[[5,1,3]] (x) [[24,0,8]]",
+            "ancilla_sturm_roots_0_to_1_sqrt3": vg0 - vg3,
+            "D_at_1_sqrt7_over_t": str(d0),
+            "objective_interval": cert_p0["objective_interval"],
+            "A_pure_exact": cert_p0["A_pure_exact"],
+            "dP_q_at_1": cert_p0["dP_q_at_1"],
+            "sturm_roots_in_3_7_to_1": cert_p0["sturm_roots_in_3_7_to_1"],
+        },
+        "golay_coord_shortening": {
+            "decomposition": "[[6,0,4]] (x) [[23,1,7]]",
+            "D_at_1_sqrt7_over_t": f"{d6.numerator}/{d6.denominator}",
+        },
+        "coordinate_average": {
+            "D_avg_at_1_sqrt7_over_t": f"{d_avg.numerator}/{d_avg.denominator}",
+            "gleason_N30_linear_term": gl_lin,
+            "matches_theorem1_average": True,
+        },
     }
 
 
@@ -792,6 +1036,13 @@ def verify_certificate_object(cert: Dict) -> None:
     live_gleason = verify_gleason_identities()
     if cert.get("gleason_identities") != live_gleason:
         raise ValueError("gleason_identities mismatch")
+    if live_gleason.get("scope") != "coordinate_average_or_coordinate_equivalent" or live_gleason.get("single_coordinate_general_exclusion") is not False:
+        raise ValueError("Theorem 1 scope must be coordinate-average / coordinate-equivalent")
+    live_cex = verify_golay_hexacode_counterexample()
+    if cert.get("counterexample_e6_g24") != live_cex:
+        raise ValueError("counterexample_e6_g24 mismatch or invalid single-coordinate exclusion claim")
+    if cert.get("counterexample_e6_g24", {}).get("single_coord_2A4_plus_A6_lt_180_excluded") is not False:
+        raise ValueError("false exclusion of [30,15,4]_4 with 2A4+A6<180 rejected")
     u30 = cert.get("udc30", {})
     if u30.get("total_codes") != 91125 or u30.get("canonical_orbits") != 166 or u30.get("d_ge_4_orbits") != 165:
         raise ValueError("udc30 counts tampered")
@@ -827,12 +1078,14 @@ def main():
     if args.write_cert:
         witness = exact_component_weight_polys(ROOT / "submission/code.json")
         gleason = verify_gleason_identities()
+        cex = verify_golay_hexacode_counterexample()
         u30, u26 = check_udc30_and_26(run_cpp=not args.skip_cpp)
         cert = {
             "problem": "PC-293",
-            "scope": "Exhaustive canonical UDC [30,15]_4 -> [[29,1]] and UDC [26,13]_4 -> [[25,1]] with d_C >= 4 and canonical M_3 signs; universal Gleason identities for N in {6,12,18,24,26,28,30}.",
+            "scope": "Coordinate-average (or coordinate-equivalent) Gleason identities for N in {6,12,18,24,26,28,30}; explicit e_6 (+) (G_24 (x) F_4) counterexample to single-coordinate 2A4+A6<180 exclusion; exhaustive canonical UDC [30,15]_4 -> [[29,1]] and UDC [26,13]_4 -> [[25,1]] (all coordinates equivalent) with d_C >= 4 and canonical M_3 signs.",
             "witness": witness,
             "gleason_identities": gleason,
+            "counterexample_e6_g24": cex,
             "udc30": u30,
             "udc26": u26,
         }

@@ -1,4 +1,67 @@
 {
+  "counterexample_e6_g24": {
+    "A10": 0,
+    "A2": 0,
+    "A4": 45,
+    "A6": 18,
+    "G24_psl2_23_orbit_size": 24,
+    "G24_weight_dist": {
+      "0": 1,
+      "12": 2576,
+      "16": 759,
+      "24": 1,
+      "8": 759
+    },
+    "W_0_to_5": [
+      1,
+      0,
+      45,
+      18,
+      2277,
+      0
+    ],
+    "W_G24_F4": [
+      1,
+      0,
+      0,
+      0,
+      2277,
+      0,
+      220248,
+      1020096,
+      3895947,
+      6120576,
+      4462920,
+      1020096,
+      35055
+    ],
+    "code": "e_6 (+) (G_24 (x) F_4)",
+    "coordinate_average": {
+      "D_avg_at_1_sqrt7_over_t": "-579820584960/678223072849",
+      "gleason_N30_linear_term": -3240,
+      "matches_theorem1_average": true
+    },
+    "golay_coord_shortening": {
+      "D_at_1_sqrt7_over_t": "-724775731200/678223072849",
+      "decomposition": "[[6,0,4]] (x) [[23,1,7]]"
+    },
+    "hermitian_self_dual": true,
+    "hex_coord_shortening": {
+      "A_pure_exact": "102760448/177147",
+      "D_at_1_sqrt7_over_t": "0",
+      "ancilla_sturm_roots_0_to_1_sqrt3": 0,
+      "dP_q_at_1": "-51380224/59049",
+      "decomposition": "[[5,1,3]] (x) [[24,0,8]]",
+      "objective_interval": [
+        "3/7",
+        "3/7"
+      ],
+      "sturm_roots_in_3_7_to_1": 0
+    },
+    "parameters": "[30,15,4]_4",
+    "single_coord_2A4_plus_A6_lt_180_excluded": false,
+    "two_A4_plus_A6": 108
+  },
   "gleason_identities": {
     "N12": {
       "scale": "7*2^13",
@@ -73,16 +136,19 @@
       }
     },
     "N30_A8_coefficient": 0,
-    "N30_d6_min_A6_threshold": 180,
+    "N30_d4_avg_min_2A4_plus_A6_threshold": 180,
+    "N30_d6_avg_min_A6_threshold": 180,
     "N6": {
       "scale": "7*2^6",
       "terms": {
         "A2": -1
       }
-    }
+    },
+    "scope": "coordinate_average_or_coordinate_equivalent",
+    "single_coordinate_general_exclusion": false
   },
   "problem": "PC-293",
-  "scope": "Exhaustive canonical UDC [30,15]_4 -> [[29,1]] and UDC [26,13]_4 -> [[25,1]] with d_C >= 4 and canonical M_3 signs; universal Gleason identities for N in {6,12,18,24,26,28,30}.",
+  "scope": "Coordinate-average (or coordinate-equivalent) Gleason identities for N in {6,12,18,24,26,28,30}; explicit e_6 (+) (G_24 (x) F_4) counterexample to single-coordinate 2A4+A6<180 exclusion; exhaustive canonical UDC [30,15]_4 -> [[29,1]] and UDC [26,13]_4 -> [[25,1]] (all coordinates equivalent) with d_C >= 4 and canonical M_3 signs.",
   "udc26": {
     "canonical_orbits": 20,
     "d_ge_4_orbits": 19,
